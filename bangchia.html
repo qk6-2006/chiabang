@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bốc Thăm & Chia Bảng Loại Trực Tiếp Karate (Sigma)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --orange-bg: #fff7ed;
+      --orange-border: #fdba74;
+      --orange-text: #c2410c;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --success-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --danger-text: #991b1b;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .topbar p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #bfdbfe;
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 8px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    button:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-light {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-light:hover { background: var(--surface-alt); }
+    .btn-glass {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-color: rgba(255,255,255,0.26);
+    }
+    .btn-glass:hover { background: rgba(255,255,255,0.24); }
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .btn-danger-soft:hover { background: #fee2e2; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px;
+      max-width: 1680px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-light);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .card-body { padding: 14px; }
+
+    .sidebar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .grid-3-auto {
+      display: grid;
+      grid-template-columns: 1fr 1fr 78px;
+      gap: 6px;
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border-light);
+      font-size: 13px;
+    }
+    .switch-row:last-of-type { border-bottom: none; }
+    .switch-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Fighter list */
+    .fighter-list {
+      max-height: 250px;
+      overflow-y: auto;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .fighter-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 12.5px;
+    }
+    .fighter-row:last-child { border-bottom: none; }
+    .fighter-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fighter-sub {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    /* Badges & Pills */
+    .club-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .seed-badge {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    /* Main Panel */
+    .main-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--text);
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-banner {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid;
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .status-ok { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+    .status-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .status-err { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      background: #e2e8f0;
+      border-radius: 9px;
+      width: fit-content;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      border-radius: 7px;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    /* Legend */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      background: #fff;
+    }
+    .legend-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .legend-chip {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .legend-chip.dimmed { opacity: 0.35; }
+    .legend-chip.active {
+      box-shadow: 0 0 0 2px #0f172a;
+      transform: scale(1.03);
+    }
+
+    /* Bracket Sigma Canvas */
+    .bracket-title-block {
+      text-align: center;
+      padding: 16px 14px 8px;
+      background: #fff;
+    }
+    .bracket-tour-name {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.2px;
+    }
+    .bracket-event-name {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .bracket-scroll {
+      overflow-x: auto;
+      padding: 8px 18px 24px;
+      background: #fff;
+    }
+    .bracket-canvas {
+      position: relative;
+      margin: 0 auto;
+    }
+    .bracket-svg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .round-header {
+      position: absolute;
+      top: 0;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--orange-bg);
+      border: 1.5px dashed var(--orange-border);
+      color: var(--orange-text);
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .half-divider {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1.5px dashed #94a3b8;
+      pointer-events: none;
+    }
+    .half-divider-tag {
+      position: absolute;
+      left: 8px;
+      top: -10px;
+      background: #fff;
+      padding: 0 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+    .match-card {
+      position: absolute;
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.06);
+      overflow: hidden;
+      transition: box-shadow 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .match-card.final-card {
+      border-color: #f59e0b;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.22);
+    }
+    .trophy-badge {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 999px;
+      padding: 2px 10px;
+      white-space: nowrap;
+    }
+    .match-num {
+      background: #f1f5f9;
+      border-right: 1px solid #e2e8f0;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .match-card.final-card .match-num {
+      background: #fef3c7;
+      color: #92400e;
+      border-right-color: #fde68a;
+    }
+    .match-slots {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+    .slot-row {
+      height: 31px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.12s, opacity 0.12s;
+      min-width: 0;
+    }
+    .slot-row:first-child { border-bottom: 1px solid #e2e8f0; }
+    .slot-row:hover { background: #f8fafc; }
+    .slot-row.winner {
+      background: #eff6ff;
+      font-weight: 700;
+    }
+    .slot-row.bye {
+      background: #f8fafc;
+      color: #94a3b8;
+      font-style: italic;
+      cursor: default;
+    }
+    .slot-row.empty {
+      color: #94a3b8;
+      cursor: default;
+    }
+    .slot-row.conflict-row {
+      background: #fef2f2;
+    }
+    .slot-row.highlighted {
+      outline: 2px solid #0f172a;
+      outline-offset: -2px;
+      z-index: 2;
+    }
+    .slot-row.dimmed { opacity: 0.28; }
+    .slot-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
+    }
+    .slot-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Audit Table */
+    .table-wrap {
+      overflow-x: auto;
+      padding: 12px 14px 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+    }
+    tr.half-gap td { border-top: 2px solid #94a3b8; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.28);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hint-text {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-badge">DT</div>
+      <div>
+        <h1>Bốc Thăm & Chia Bảng Loại Trực Tiếp Karate</h1>
+        <p>Tách VĐV cùng CLB theo nhánh cây nhị phân • Rải BYE cân bằng • Sơ đồ Sigma</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-glass" id="btnExportJson">Xuất JSON</button>
+      <button class="btn btn-primary" id="btnDrawTop">🎲 Bốc thăm tự động</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Sidebar -->
+    <aside class="sidebar-stack">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Bộ dữ liệu thử nhanh</h2>
+        </div>
+        <div class="card-body">
+          <div class="preset-grid">
+            <button class="btn btn-light btn-sm" data-preset="6">6 VĐV (2 BYE)</button>
+            <button class="btn btn-light btn-sm" data-preset="10">10 VĐV (6 BYE)</button>
+            <button class="btn btn-light btn-sm" data-preset="16">16 VĐV (Seed 1–4)</button>
+            <button class="btn btn-light btn-sm" data-preset="hard">Khó: 1 CLB &gt; 50%</button>
+          </div>
+          <p class="hint-text">Chọn một bộ mẫu rồi bấm <strong>Bốc thăm tự động</strong> nhiều lần để kiểm tra thuật toán luôn tách đúng nhánh.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Cấu hình thuật toán</h2>
+        </div>
+        <div class="card-body">
+          <div class="grid-2 field">
+            <div>
+              <label for="inpTour">Tên giải đấu</label>
+              <input type="text" id="inpTour" value="GIẢI KARATE MỞ RỘNG 2026" />
+            </div>
+            <div>
+              <label for="inpEvent">Nội dung thi đấu</label>
+              <input type="text" id="inpEvent" value="Kumite Nam -60kg" />
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <span>Tách VĐV cùng CLB tối đa</span>
+            <input type="checkbox" id="chkSeparateClub" checked />
+          </div>
+          <div class="switch-row">
+            <span>Khóa Hạt giống 1–4 chuẩn WKF</span>
+            <input type="checkbox" id="chkUseSeeds" checked />
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label for="selTrials">Số lần chạy lặp chọn phương án tối ưu</label>
+            <select id="selTrials">
+              <option value="1">1 lần (Ngẫu nhiên nhanh)</option>
+              <option value="50">50 lần</option>
+              <option value="150" selected>150 lần (Khuyên dùng)</option>
+              <option value="300">300 lần</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="btnDrawSide" style="width:100%; margin-top:6px;">🎲 Bốc thăm &amp; Vẽ sơ đồ</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Danh sách VĐV (<span id="fighterCount">0</span>)</h2>
+          <button class="btn btn-danger-soft" id="btnClearFighters">Xóa hết</button>
+        </div>
+        <div class="card-body">
+          <div class="grid-3-auto field">
+            <input type="text" id="inpName" placeholder="Tên VĐV" />
+            <input type="text" id="inpClub" placeholder="CLB (trống = Tự do)" />
+            <select id="inpSeed" title="Hạt giống">
+              <option value="">Seed</option>
+              <option value="1">S1</option>
+              <option value="2">S2</option>
+              <option value="3">S3</option>
+              <option value="4">S4</option>
+            </select>
+          </div>
+          <button class="btn btn-light btn-sm" id="btnAddFighter" style="width:100%; margin-bottom:10px;">+ Thêm VĐV</button>
+
+          <div class="fighter-list" id="fighterList"></div>
+
+          <details style="margin-top:10px;">
+            <summary style="font-size:12px; font-weight:600; color:var(--primary); cursor:pointer;">Dán nhanh nhiều dòng (Tên | CLB | Seed)</summary>
+            <textarea id="inpBulk" rows="4" style="margin-top:6px;" placeholder="Nguyễn Văn A | Hà Nội | 1&#10;Trần Văn B | Hà Nội&#10;Lê Văn C | TP.HCM | 2&#10;Phạm Văn D"></textarea>
+            <button class="btn btn-light btn-sm" id="btnBulkImport" style="width:100%; margin-top:6px;">Nạp danh sách từ ô dán</button>
+          </details>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Workspace -->
+    <section class="main-stack">
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Tổng VĐV</div>
+          <div class="kpi-value" id="kpiN">0</div>
+          <div class="kpi-sub" id="kpiClubs">0 CLB</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Kích thước sơ đồ</div>
+          <div class="kpi-value" id="kpiSize">0</div>
+          <div class="kpi-sub" id="kpiRounds">0 vòng đấu</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Số lượt BYE</div>
+          <div class="kpi-value" id="kpiByes">0</div>
+          <div class="kpi-sub" id="kpiMatches">0 trận thực tế</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Điểm phạt xung đột</div>
+          <div class="kpi-value" id="kpiPenalty">0</div>
+          <div class="kpi-sub" id="kpiSameR1">0 cặp cùng CLB vòng 1</div>
+        </div>
+      </div>
+
+      <div id="statusBanner" class="status-banner status-ok">
+        <span>Đang chờ bốc thăm…</span>
+      </div>
+
+      <div class="card">
+        <div class="card-header" style="flex-wrap:wrap;">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="bracket">Sơ đồ Sigma trực quan</button>
+            <button class="tab-btn" data-tab="audit">Bảng kiểm định &amp; Slot</button>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted);">
+            Mẹo: bấm vào tên VĐV trên sơ đồ để chọn thắng vòng kế tiếp • bấm vào tên CLB để tô sáng
+          </div>
+        </div>
+
+        <div class="legend-bar" id="legendBar">
+          <span class="legend-label">Lọc nhanh CLB:</span>
+        </div>
+
+        <div id="tabBracket">
+          <div class="bracket-title-block">
+            <h2 class="bracket-tour-name" id="displayTour">GIẢI KARATE MỞ RỘNG 2026</h2>
+            <div class="bracket-event-name" id="displayEvent">Kumite Nam -60kg • Loại trực tiếp</div>
+          </div>
+          <div class="bracket-scroll">
+            <div class="bracket-canvas" id="bracketCanvas"></div>
+          </div>
+        </div>
+
+        <div id="tabAudit" class="hidden">
+          <div class="table-wrap">
+            <table id="auditTable">
+              <thead>
+                <tr>
+                  <th>Slot</th>
+                  <th>Nửa nhánh</th>
+                  <th>Tứ kết</th>
+                  <th>VĐV</th>
+                  <th>CLB</th>
+                  <th>Seed</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody id="auditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ======= Color Palette per Club =======
+    const CLUB_PALETTE = [
+      { bg: '#dbeafe', text: '#1e40af', border: '#93c5fd' },
+      { bg: '#dcfce7', text: '#166534', border: '#86efac' },
+      { bg: '#fae8ff', text: '#86198f', border: '#f0abfc' },
+      { bg: '#ffedd5', text: '#9a3412', border: '#fdba74' },
+      { bg: '#cffafe', text: '#155e75', border: '#67e8f9' },
+      { bg: '#fce7f3', text: '#9d174d', border: '#f9a8d4' },
+      { bg: '#fef9c3', text: '#854d0e', border: '#fde047' },
+      { bg: '#e0e7ff', text: '#3730a3', border: '#a5b4fc' },
+      { bg: '#f1f5f9', text: '#334155', border: '#cbd5e1' },
+      { bg: '#fee2e2', text: '#991b1b', border: '#fca5a5' },
+    ];
+
+    const PRESETS = {
+      '6': [
+        { id: 1, name: 'Nguyễn Minh Quân', club: 'CLB A', seed: null },
+        { id: 2, name: 'Trần Hoàng Nam', club: 'CLB A', seed: null },
+        { id: 3, name: 'Lê Đức Anh', club: 'CLB B', seed: null },
+        { id: 4, name: 'Phạm Quốc Bảo', club: 'CLB B', seed: null },
+        { id: 5, name: 'Võ Thành Đạt', club: 'CLB C', seed: null },
+        { id: 6, name: 'Đỗ Hải Long', club: 'CLB D', seed: null },
+      ],
+      '10': [
+        { id: 1, name: 'Nguyễn Văn An', club: 'Hà Nội', seed: 1 },
+        { id: 2, name: 'Trần Minh Khôi', club: 'Hà Nội', seed: null },
+        { id: 3, name: 'Lê Quang Huy', club: 'Hà Nội', seed: null },
+        { id: 4, name: 'Phạm Tuấn Kiệt', club: 'TP.HCM', seed: 2 },
+        { id: 5, name: 'Hoàng Gia Bảo', club: 'TP.HCM', seed: null },
+        { id: 6, name: 'Đặng Nhật Minh', club: 'Đà Nẵng', seed: null },
+        { id: 7, name: 'Bùi Đức Thắng', club: 'Đà Nẵng', seed: null },
+        { id: 8, name: 'Vũ Quốc Khánh', club: 'Hải Phòng', seed: null },
+        { id: 9, name: 'Ngô Tấn Phát', club: 'Cần Thơ', seed: null },
+        { id: 10, name: 'Dương Trung Hiếu', club: '', seed: null },
+      ],
+      '16': [
+        { id: 1, name: 'Nguyễn Duy Khánh', club: 'Hà Nội', seed: 1 },
+        { id: 2, name: 'Trần Bảo Lâm', club: 'TP.HCM', seed: 2 },
+        { id: 3, name: 'Lê Hoàng Việt', club: 'Đà Nẵng', seed: 3 },
+        { id: 4, name: 'Phạm Gia Huy', club: 'Công An', seed: 4 },
+        { id: 5, name: 'Vũ Đình Sơn', club: 'Hà Nội', seed: null },
+        { id: 6, name: 'Đỗ Tuấn Anh', club: 'Hà Nội', seed: null },
+        { id: 7, name: 'Hoàng Minh Đức', club: 'TP.HCM', seed: null },
+        { id: 8, name: 'Bùi Trọng Nghĩa', club: 'TP.HCM', seed: null },
+        { id: 9, name: 'Đặng Quốc Toản', club: 'Đà Nẵng', seed: null },
+        { id: 10, name: 'Ngô Thanh Tùng', club: 'Công An', seed: null },
+        { id: 11, name: 'Trịnh Văn Tài', club: 'Quân Đội', seed: null },
+        { id: 12, name: 'Lý Hải Đăng', club: 'Quân Đội', seed: null },
+        { id: 13, name: 'Phan Nhật Nam', club: 'Hải Phòng', seed: null },
+        { id: 14, name: 'Mai Xuân Trường', club: 'Hải Phòng', seed: null },
+        { id: 15, name: 'Hồ Công Vinh', club: 'Cần Thơ', seed: null },
+        { id: 16, name: 'Cao Thiên Phúc', club: '', seed: null },
+      ],
+      'hard': [
+        { id: 1, name: 'Nguyễn A1', club: 'CLB A', seed: null },
+        { id: 2, name: 'Nguyễn A2', club: 'CLB A', seed: null },
+        { id: 3, name: 'Nguyễn A3', club: 'CLB A', seed: null },
+        { id: 4, name: 'Nguyễn A4', club: 'CLB A', seed: null },
+        { id: 5, name: 'Nguyễn A5', club: 'CLB A', seed: null },
+        { id: 6, name: 'Trần B1', club: 'CLB B', seed: null },
+        { id: 7, name: 'Lê C1', club: 'CLB C', seed: null },
+        { id: 8, name: 'Phạm D1', club: 'CLB D', seed: null },
+      ],
+    };
+
+    // ======= State =======
+    let nextId = 100;
+    let fighters = PRESETS['6'].map(x => ({ ...x }));
+    let currentDraw = null; // { slots, size, rounds, validation, penalty, clubColors }
+    let matchWinners = {};  // key: `${roundIdx}-${matchIdx}` -> winner fighter object
+    let activeClubFilter = null;
+
+    // ======= Helpers =======
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function normalizeClub(club) {
+      const c = (club || '').trim();
+      return c || 'Tự do';
+    }
+
+    function isFreeClub(club) {
+      return normalizeClub(club).toLowerCase() === 'tự do';
+    }
+
+    function buildClubColorMap(list) {
+      const map = new Map();
+      let idx = 0;
+      for (const f of list) {
+        const c = normalizeClub(f.club);
+        if (isFreeClub(c)) {
+          map.set(c.toLowerCase(), { bg: '#f1f5f9', text: '#475569', border: '#cbd5e1', label: 'Tự do' });
+          continue;
+        }
+        const key = c.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, { ...CLUB_PALETTE[idx % CLUB_PALETTE.length], label: c });
+          idx++;
+        }
+      }
+      return map;
+    }
+
+    function getClubStyle(club, colorMap) {
+      const c = normalizeClub(club);
+      return colorMap.get(c.toLowerCase()) || { bg: '#f1f5f9', text: '#475569', border: '#cbd5e1', label: c };
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, ch => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+      ));
+    }
+
+    // ======= Core Bracket Algorithm =======
+    function getSeedOrder(size) {
+      let order = [1, 2];
+      while (order.length < size) {
+        const next = [];
+        const sum = order.length * 2 + 1;
+        for (const seed of order) {
+          next.push(seed, sum - seed);
+        }
+        order = next;
+      }
+      return order.map(s => s - 1);
+    }
+
+    function conflictPenalty(slotA, slotB, size) {
+      let distance = 0;
+      let a = slotA, b = slotB;
+      while (a !== b) {
+        a = Math.floor(a / 2);
+        b = Math.floor(b / 2);
+        distance++;
+      }
+      const maxRound = Math.log2(size);
+      if (distance === 1) return 10000; // Cùng cặp vòng 1
+      if (distance === 2) return 1000;  // Gặp ngay vòng 2
+      return Math.pow(10, Math.max(1, maxRound - distance));
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function drawOnce(list, size, separateClub, useSeeds) {
+      const slots = new Array(size).fill(null);
+      const spread = getSeedOrder(size);
+      const numByes = size - list.length;
+
+      // 1. Place seeds 1..4 if enabled
+      const placedIds = new Set();
+      if (useSeeds) {
+        const seeded = list
+          .filter(f => f.seed && f.seed >= 1 && f.seed <= Math.min(4, size))
+          .sort((a, b) => a.seed - b.seed);
+        for (const sf of seeded) {
+          const pos = spread[sf.seed - 1];
+          if (slots[pos] === null) {
+            slots[pos] = { ...sf };
+            placedIds.add(sf.id);
+          }
+        }
+      }
+
+      // 2. Place BYEs symmetrically opposite top spread positions (never BYE vs BYE)
+      for (let i = 0; i < numByes; i++) {
+        let placed = false;
+        for (let k = i; k < spread.length; k++) {
+          const targetSlot = spread[k];
+          const opp = targetSlot % 2 === 0 ? targetSlot + 1 : targetSlot - 1;
+          if (slots[opp] === null && !(slots[targetSlot] && slots[targetSlot].isBye)) {
+            slots[opp] = { isBye: true, name: 'BYE', club: '' };
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          // Fallback: any empty slot whose opponent is not BYE
+          for (let j = 0; j < size; j++) {
+            const opp = j % 2 === 0 ? j + 1 : j - 1;
+            if (slots[j] === null && !(slots[opp] && slots[opp].isBye)) {
+              slots[j] = { isBye: true, name: 'BYE', club: '' };
+              break;
+            }
+          }
+        }
+      }
+
+      // 3. Group remaining fighters by club (Free fighters stay individual)
+      const remaining = list.filter(f => !placedIds.has(f.id));
+      let groups = [];
+      if (separateClub) {
+        const map = new Map();
+        remaining.forEach((f, idx) => {
+          const club = normalizeClub(f.club);
+          const key = isFreeClub(club) ? `__FREE_${idx}` : club.toLowerCase();
+          if (!map.has(key)) map.set(key, []);
+          map.get(key).push({ ...f });
+        });
+        groups = [...map.values()].sort((a, b) => b.length - a.length);
+      } else {
+        groups = [shuffle(remaining.map(f => ({ ...f })))];
+      }
+
+      let totalPenalty = 0;
+      for (const group of groups) {
+        const ordered = separateClub ? shuffle(group) : group;
+        for (const fighter of ordered) {
+          const clubKey = normalizeClub(fighter.club).toLowerCase();
+          const emptySlots = [];
+          for (let i = 0; i < size; i++) {
+            if (slots[i] === null) emptySlots.push(i);
+          }
+          if (!emptySlots.length) break;
+
+          let bestScore = Infinity;
+          let candidates = [];
+          for (const s of emptySlots) {
+            let score = 0;
+            if (separateClub && clubKey !== 'tự do') {
+              for (let j = 0; j < size; j++) {
+                const other = slots[j];
+                if (other && !other.isBye && normalizeClub(other.club).toLowerCase() === clubKey) {
+                  score += conflictPenalty(s, j, size);
+                }
+              }
+            }
+            if (score < bestScore) {
+              bestScore = score;
+              candidates = [s];
+            } else if (score === bestScore) {
+              candidates.push(s);
+            }
+          }
+          const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+          slots[chosen] = fighter;
+          totalPenalty += bestScore;
+        }
+      }
+
+      // Compute full pair penalty including pre-placed seeds
+      let pairPenalty = 0;
+      if (separateClub) {
+        for (let i = 0; i < size; i++) {
+          const a = slots[i];
+          if (!a || a.isBye || isFreeClub(a.club)) continue;
+          const ca = normalizeClub(a.club).toLowerCase();
+          for (let j = i + 1; j < size; j++) {
+            const b = slots[j];
+            if (!b || b.isBye || isFreeClub(b.club)) continue;
+            if (ca === normalizeClub(b.club).toLowerCase()) {
+              pairPenalty += conflictPenalty(i, j, size);
+            }
+          }
+        }
+      }
+
+      return { slots, totalPenalty: separateClub ? pairPenalty : 0 };
+    }
+
+    function validateBracket(slots, originalList) {
+      const size = slots.length;
+      const errors = [];
+      const sameR1 = [];
+      const sameR2 = [];
+      let byeVsBye = 0;
+      let fighterCount = 0;
+
+      for (let i = 0; i < size; i += 2) {
+        const a = slots[i];
+        const b = slots[i + 1];
+        if (!a || !b) errors.push(`Cặp slot ${i + 1}-${i + 2} bị thiếu dữ liệu.`);
+        if (a && a.isBye && b && b.isBye) byeVsBye++;
+        if (a && !a.isBye) fighterCount++;
+        if (b && !b.isBye) fighterCount++;
+        if (a && b && !a.isBye && !b.isBye && !isFreeClub(a.club) && !isFreeClub(b.club)) {
+          if (normalizeClub(a.club).toLowerCase() === normalizeClub(b.club).toLowerCase()) {
+            sameR1.push({ club: normalizeClub(a.club), a: a.name, b: b.name, slots: [i, i + 1] });
+          }
+        }
+      }
+
+      if (size >= 4) {
+        for (let q = 0; q < size; q += 4) {
+          const quarter = slots.slice(q, q + 4);
+          for (let i = 0; i < quarter.length; i++) {
+            for (let j = i + 1; j < quarter.length; j++) {
+              // skip already counted R1 pair
+              if (Math.floor(i / 2) === Math.floor(j / 2)) continue;
+              const a = quarter[i], b = quarter[j];
+              if (a && b && !a.isBye && !b.isBye && !isFreeClub(a.club) && !isFreeClub(b.club)) {
+                if (normalizeClub(a.club).toLowerCase() === normalizeClub(b.club).toLowerCase()) {
+                  sameR2.push({ club: normalizeClub(a.club), a: a.name, b: b.name, slots: [q + i, q + j] });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      if (byeVsBye > 0) errors.push(`Có ${byeVsBye} cặp BYE đấu BYE.`);
+      if (fighterCount !== originalList.length) errors.push(`Sai lệch số VĐV (${fighterCount}/${originalList.length}).`);
+
+      return { errors, sameR1, sameR2, byeVsBye, fighterCount };
+    }
+
+    function runSmartDraw() {
+      if (fighters.length < 2) {
+        showToast('Cần ít nhất 2 VĐV để chia bảng!');
+        return;
+      }
+      const separateClub = document.getElementById('chkSeparateClub').checked;
+      const useSeeds = document.getElementById('chkUseSeeds').checked;
+      const trials = parseInt(document.getElementById('selTrials').value, 10) || 150;
+      const size = Math.pow(2, Math.ceil(Math.log2(fighters.length)));
+
+      let best = null;
+      for (let t = 0; t < trials; t++) {
+        const res = drawOnce(fighters, size, separateClub, useSeeds);
+        if (!best || res.totalPenalty < best.totalPenalty) {
+          best = res;
+          if (best.totalPenalty === 0 && separateClub) break;
+        }
+      }
+
+      const validation = validateBracket(best.slots, fighters);
+      const rounds = Math.log2(size);
+      const clubColors = buildClubColorMap(fighters);
+
+      // Reset winners and auto-advance BYEs in Round 0
+      matchWinners = {};
+      for (let m = 0; m < size / 2; m++) {
+        const a = best.slots[m * 2];
+        const b = best.slots[m * 2 + 1];
+        if (a && a.isBye && b && !b.isBye) matchWinners[`0-${m}`] = b;
+        else if (b && b.isBye && a && !a.isBye) matchWinners[`0-${m}`] = a;
+      }
+
+      currentDraw = {
+        slots: best.slots,
+        size,
+        rounds,
+        penalty: best.totalPenalty,
+        validation,
+        clubColors,
+      };
+      activeClubFilter = null;
+      renderAll();
+      showToast(
+        validation.sameR1.length === 0
+          ? 'Đã bốc thăm thành công — không có cặp cùng CLB ở vòng 1!'
+          : `Đã bốc thăm (bất khả kháng: ${validation.sameR1.length} cặp cùng CLB vòng 1)`
+      );
+    }
+
+    // ======= Bracket Progression Helper =======
+    function getMatchParticipants(r, m) {
+      if (r === 0) {
+        return [currentDraw.slots[m * 2], currentDraw.slots[m * 2 + 1]];
+      }
+      const p1 = matchWinners[`${r - 1}-${m * 2}`] || null;
+      const p2 = matchWinners[`${r - 1}-${m * 2 + 1}`] || null;
+      return [p1, p2];
+    }
+
+    function clearDownstream(r, m) {
+      if (r >= currentDraw.rounds - 1) return;
+      const nextR = r + 1;
+      const nextM = Math.floor(m / 2);
+      delete matchWinners[`${nextR}-${nextM}`];
+      clearDownstream(nextR, nextM);
+    }
+
+    function pickWinner(r, m, fighter) {
+      if (!fighter || fighter.isBye) return;
+      const key = `${r}-${m}`;
+      if (matchWinners[key] && matchWinners[key].id === fighter.id) return;
+      matchWinners[key] = fighter;
+      clearDownstream(r, m);
+      renderBracket();
+    }
+
+    // ======= Rendering =======
+    function getRoundLabel(r, totalRounds) {
+      const rem = totalRounds - r;
+      if (rem === 1) return 'Chung kết';
+      if (rem === 2) return 'Bán kết';
+      if (rem === 3) return 'Tứ kết';
+      return `Vòng 1/${Math.pow(2, rem - 1)}`;
+    }
+
+    function renderFighterList() {
+      const listEl = document.getElementById('fighterList');
+      document.getElementById('fighterCount').textContent = fighters.length;
+      const colors = buildClubColorMap(fighters);
+
+      if (!fighters.length) {
+        listEl.innerHTML = '<div style="padding:14px; text-align:center; font-size:12.5px; color:#64748b;">Chưa có VĐV nào.</div>';
+        return;
+      }
+
+      listEl.innerHTML = fighters.map(f => {
+        const club = normalizeClub(f.club);
+        const st = getClubStyle(club, colors);
+        const seedHtml = f.seed ? `<span class="seed-badge">Seed ${f.seed}</span>` : '';
+        return `
+          <div class="fighter-row">
+            <div style="min-width:0;">
+              <div class="fighter-name">${escapeHtml(f.name)}</div>
+              <div class="fighter-sub">
+                <span class="club-pill" style="background:${st.bg}; color:${st.text}; border-color:${st.border};">${escapeHtml(club)}</span>
+                ${seedHtml}
+              </div>
+            </div>
+            <button class="btn-danger-soft" data-remove="${f.id}">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-remove'));
+          fighters = fighters.filter(x => x.id !== id);
+          renderFighterList();
+        });
+      });
+    }
+
+    function renderKpisAndStatus() {
+      if (!currentDraw) return;
+      const { size, rounds, penalty, validation, clubColors } = currentDraw;
+      const numByes = size - fighters.length;
+      const realClubs = [...clubColors.keys()].filter(k => k !== 'tự do').length;
+
+      document.getElementById('kpiN').textContent = fighters.length;
+      document.getElementById('kpiClubs').textContent = `${realClubs} CLB (+ Tự do)`;
+      document.getElementById('kpiSize').textContent = size;
+      document.getElementById('kpiRounds').textContent = `${rounds} vòng đấu`;
+      document.getElementById('kpiByes').textContent = numByes;
+      document.getElementById('kpiMatches').textContent = `${Math.max(0, fighters.length - 1)} trận thực tế`;
+
+      const penEl = document.getElementById('kpiPenalty');
+      penEl.textContent = penalty.toLocaleString('vi-VN');
+      penEl.style.color = penalty === 0 ? '#059669' : validation.sameR1.length > 0 ? '#dc2626' : '#d97706';
+      document.getElementById('kpiSameR1').textContent = `${validation.sameR1.length} cặp cùng CLB vòng 1`;
+
+      const banner = document.getElementById('statusBanner');
+      if (validation.errors.length > 0) {
+        banner.className = 'status-banner status-err';
+        banner.innerHTML = `<strong>⚠ Lỗi sơ đồ:</strong> ${escapeHtml(validation.errors.join(' • '))}`;
+      } else if (validation.sameR1.length > 0) {
+        const list = validation.sameR1.map(x => `${x.club} (${x.a} vs ${x.b})`).join(', ');
+        banner.className = 'status-banner status-warn';
+        banner.innerHTML = `<span><strong>⚠ Cảnh báo bất khả kháng:</strong> Có <strong>${validation.sameR1.length}</strong> cặp cùng CLB phải gặp ngay vòng 1: ${escapeHtml(list)}.</span>`;
+      } else if (validation.sameR2.length > 0) {
+        banner.className = 'status-banner status-ok';
+        banner.innerHTML = `<span><strong>✓ Hợp lệ:</strong> Không có cặp cùng CLB ở vòng 1 • Không có BYE đấu BYE • Có ${validation.sameR2.length} cặp có thể gặp nhau từ vòng 2 (do 1 CLB có ≥3 VĐV).</span>`;
+      } else {
+        banner.className = 'status-banner status-ok';
+        banner.innerHTML = `<span><strong>✓ Tối ưu tuyệt đối:</strong> Tất cả VĐV cùng CLB đã được tách tối đa sang hai nhánh khác nhau • Không có BYE đấu BYE.</span>`;
+      }
+    }
+
+    function renderLegend() {
+      const bar = document.getElementById('legendBar');
+      if (!currentDraw) return;
+      const entries = [...currentDraw.clubColors.entries()].filter(([k]) => k !== 'tự do');
+      if (!entries.length) {
+        bar.innerHTML = '<span class="legend-label">Không có CLB để lọc.</span>';
+        return;
+      }
+      const counts = {};
+      fighters.forEach(f => {
+        const k = normalizeClub(f.club).toLowerCase();
+        counts[k] = (counts[k] || 0) + 1;
+      });
+
+      bar.innerHTML = '<span class="legend-label">Lọc nhanh CLB:</span>' +
+        entries.map(([key, st]) => {
+          const isAct = activeClubFilter === key;
+          const isDim = activeClubFilter && !isAct;
+          return `<button class="legend-chip ${isAct ? 'active' : ''} ${isDim ? 'dimmed' : ''}" data-club="${escapeHtml(key)}" style="background:${st.bg}; color:${st.text}; border-color:${st.border};">${escapeHtml(st.label)} (${counts[key] || 0})</button>`;
+        }).join('') +
+        (activeClubFilter ? '<button class="btn btn-light btn-sm" id="btnResetLegend" style="margin-left:auto;">Bỏ lọc</button>' : '');
+
+      bar.querySelectorAll('[data-club]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-club');
+          activeClubFilter = activeClubFilter === k ? null : k;
+          renderLegend();
+          renderBracket();
+        });
+      });
+      const resetBtn = document.getElementById('btnResetLegend');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          activeClubFilter = null;
+          renderLegend();
+          renderBracket();
+        });
+      }
+    }
+
+    function renderBracket() {
+      if (!currentDraw) return;
+      const { size, rounds, clubColors, validation } = currentDraw;
+      document.getElementById('displayTour').textContent = (document.getElementById('inpTour').value || 'GIẢI KARATE').toUpperCase();
+      document.getElementById('displayEvent').textContent = `${document.getElementById('inpEvent').value || 'Nội dung'} • Loại trực tiếp (${size} slot)`;
+
+      const cardW = 248;
+      const cardH = 62;
+      const colGap = 46;
+      const rowUnit = 78;
+      const topOffset = 46;
+      const r0Matches = size / 2;
+      const halfGap = size >= 4 ? 24 : 0;
+
+      const totalW = rounds * cardW + (rounds - 1) * colGap;
+      const totalH = topOffset + r0Matches * rowUnit + halfGap + 18;
+
+      const conflictSlotSet = new Set();
+      validation.sameR1.forEach(c => c.slots.forEach(s => conflictSlotSet.add(s)));
+
+      // Compute centers for every match
+      const matchCoords = [];
+      for (let r = 0; r < rounds; r++) {
+        const count = size / Math.pow(2, r + 1);
+        const colX = r * (cardW + colGap);
+        matchCoords[r] = [];
+        for (let m = 0; m < count; m++) {
+          let cy;
+          if (r === 0) {
+            const extra = (size >= 4 && m >= r0Matches / 2) ? halfGap : 0;
+            cy = topOffset + m * rowUnit + cardH / 2 + extra;
+          } else {
+            cy = (matchCoords[r - 1][m * 2].cy + matchCoords[r - 1][m * 2 + 1].cy) / 2;
+          }
+          matchCoords[r][m] = { x: colX, y: cy - cardH / 2, cy };
+        }
+      }
+
+      // Build SVG connectors (orthogonal step lines)
+      let svgPaths = '';
+      for (let r = 0; r < rounds - 1; r++) {
+        const count = matchCoords[r].length;
+        for (let m = 0; m < count; m += 2) {
+          const p1 = matchCoords[r][m];
+          const p2 = matchCoords[r][m + 1];
+          const next = matchCoords[r + 1][m / 2];
+          const xStart = p1.x + cardW;
+          const xMid = xStart + colGap / 2;
+          const xEnd = next.x;
+          svgPaths += `<path d="M ${xStart} ${p1.cy} H ${xMid} V ${next.cy} H ${xEnd}" fill="none" stroke="#94a3b8" stroke-width="1.6" />`;
+          svgPaths += `<path d="M ${xStart} ${p2.cy} H ${xMid} V ${next.cy}" fill="none" stroke="#94a3b8" stroke-width="1.6" />`;
+        }
+      }
+
+      // Build HTML nodes
+      let html = `<svg class="bracket-svg" width="${totalW}" height="${totalH}">${svgPaths}</svg>`;
+
+      // Half divider line between upper & lower bracket
+      if (size >= 4) {
+        const divY = topOffset + (r0Matches / 2) * rowUnit + 2;
+        html += `<div class="half-divider" style="top:${divY}px;"><span class="half-divider-tag">Ranh giới 2 nửa nhánh (Nửa trên / Nửa dưới)</span></div>`;
+      }
+
+      // Round headers
+      for (let r = 0; r < rounds; r++) {
+        const x = r * (cardW + colGap);
+        html += `<div class="round-header" style="left:${x}px; width:${cardW}px;">${getRoundLabel(r, rounds)}</div>`;
+      }
+
+      let matchNumber = 1;
+      for (let r = 0; r < rounds; r++) {
+        const isFinal = r === rounds - 1;
+        const count = matchCoords[r].length;
+        for (let m = 0; m < count; m++) {
+          const { x, y } = matchCoords[r][m];
+          const [p1, p2] = getMatchParticipants(r, m);
+          const winner = matchWinners[`${r}-${m}`] || null;
+
+          if (isFinal) {
+            const champ = winner ? ` • ${escapeHtml(winner.name)}` : '';
+            html += `<div class="trophy-badge" style="left:${x + 16}px; top:${Math.max(32, y - 28)}px;">🏆 Vô địch${champ}</div>`;
+          }
+
+          const rowsHtml = [p1, p2].map((p, sIdx) => {
+            if (!p) {
+              return `<div class="slot-row empty"><span class="slot-name">— Chờ kết quả —</span></div>`;
+            }
+            if (p.isBye) {
+              return `<div class="slot-row bye"><span class="slot-name">BYE (Miễn vòng 1)</span></div>`;
+            }
+            const club = normalizeClub(p.club);
+            const cKey = club.toLowerCase();
+            const st = getClubStyle(club, clubColors);
+            const isWin = winner && winner.id === p.id;
+            const isConflict = r === 0 && conflictSlotSet.has(m * 2 + sIdx);
+            const isHi = activeClubFilter && cKey === activeClubFilter;
+            const isDim = activeClubFilter && cKey !== activeClubFilter;
+            const classes = [
+              'slot-row',
+              isWin ? 'winner' : '',
+              isConflict ? 'conflict-row' : '',
+              isHi ? 'highlighted' : '',
+              isDim ? 'dimmed' : '',
+            ].filter(Boolean).join(' ');
+            const seedTag = p.seed ? `<span class="seed-badge">S${p.seed}</span>` : '';
+            return `
+              <div class="${classes}" data-r="${r}" data-m="${m}" data-side="${sIdx}" title="Bấm để chọn ${escapeHtml(p.name)} thắng trận này">
+                <span class="slot-name">${escapeHtml(p.name)}</span>
+                <span class="slot-right">
+                  ${seedTag}
+                  <span class="club-pill" style="background:${st.bg}; color:${st.text}; border-color:${st.border};">${escapeHtml(club)}</span>
+                </span>
+              </div>
+            `;
+          }).join('');
+
+          html += `
+            <div class="match-card ${isFinal ? 'final-card' : ''}" style="left:${x}px; top:${y}px; width:${cardW}px; height:${cardH}px;">
+              <div class="match-num">${matchNumber++}</div>
+              <div class="match-slots">${rowsHtml}</div>
+            </div>
+          `;
+        }
+      }
+
+      const canvas = document.getElementById('bracketCanvas');
+      canvas.style.width = `${totalW}px`;
+      canvas.style.height = `${totalH}px`;
+      canvas.innerHTML = html;
+
+      canvas.querySelectorAll('.slot-row[data-r]').forEach(row => {
+        row.addEventListener('click', () => {
+          const r = Number(row.getAttribute('data-r'));
+          const m = Number(row.getAttribute('data-m'));
+          const side = Number(row.getAttribute('data-side'));
+          const pair = getMatchParticipants(r, m);
+          pickWinner(r, m, pair[side]);
+        });
+      });
+    }
+
+    function renderAuditTable() {
+      if (!currentDraw) return;
+      const { slots, size, clubColors, validation } = currentDraw;
+      const conflictSlotSet = new Set();
+      validation.sameR1.forEach(c => c.slots.forEach(s => conflictSlotSet.add(s)));
+
+      const tbody = document.getElementById('auditBody');
+      tbody.innerHTML = slots.map((s, idx) => {
+        const half = idx < size / 2 ? 'Nửa trên' : 'Nửa dưới';
+        const quarter = size >= 4 ? `Tứ kết ${Math.floor(idx / (size / 4)) + 1}` : 'Chung kết';
+        const isGap = size >= 4 && idx === size / 2;
+
+        if (s.isBye) {
+          return `
+            <tr class="${isGap ? 'half-gap' : ''}" style="color:#94a3b8;">
+              <td><strong>${idx + 1}</strong></td>
+              <td>${half}</td>
+              <td>${quarter}</td>
+              <td><em>BYE (Miễn vòng 1)</em></td>
+              <td>—</td>
+              <td>—</td>
+              <td>Hợp lệ</td>
+            </tr>
+          `;
+        }
+        const club = normalizeClub(s.club);
+        const st = getClubStyle(club, clubColors);
+        const statusHtml = conflictSlotSet.has(idx)
+          ? '<span style="color:#dc2626; font-weight:700;">Trùng CLB vòng 1</span>'
+          : '<span style="color:#059669; font-weight:600;">Tách nhánh tốt</span>';
+
+        return `
+          <tr class="${isGap ? 'half-gap' : ''}">
+            <td><strong>${idx + 1}</strong></td>
+            <td>${half}</td>
+            <td>${quarter}</td>
+            <td><strong>${escapeHtml(s.name)}</strong></td>
+            <td><span class="club-pill" style="background:${st.bg}; color:${st.text}; border-color:${st.border};">${escapeHtml(club)}</span></td>
+            <td>${s.seed ? `<span class="seed-badge">Seed ${s.seed}</span>` : '—'}</td>
+            <td>${statusHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderFighterList();
+      renderKpisAndStatus();
+      renderLegend();
+      renderBracket();
+      renderAuditTable();
+    }
+
+    // ======= Actions =======
+    function addFighter() {
+      const nameEl = document.getElementById('inpName');
+      const clubEl = document.getElementById('inpClub');
+      const seedEl = document.getElementById('inpSeed');
+      const name = nameEl.value.trim();
+      if (!name) {
+        showToast('Vui lòng nhập tên VĐV');
+        nameEl.focus();
+        return;
+      }
+      fighters.push({
+        id: nextId++,
+        name,
+        club: clubEl.value.trim(),
+        seed: seedEl.value ? Number(seedEl.value) : null,
+      });
+      nameEl.value = '';
+      clubEl.value = '';
+      seedEl.value = '';
+      nameEl.focus();
+      renderFighterList();
+      showToast(`Đã thêm ${name}`);
+    }
+
+    function bulkImport() {
+      const raw = document.getElementById('inpBulk').value.trim();
+      if (!raw) {
+        showToast('Ô dán nhanh đang trống');
+        return;
+      }
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const added = [];
+      for (const line of lines) {
+        const parts = line.split('|').map(x => x.trim());
+        const name = parts[0];
+        if (!name) continue;
+        const club = parts[1] || '';
+        const seedNum = parts[2] ? parseInt(parts[2], 10) : null;
+        added.push({
+          id: nextId++,
+          name,
+          club,
+          seed: seedNum >= 1 && seedNum <= 4 ? seedNum : null,
+        });
+      }
+      if (!added.length) {
+        showToast('Không đọc được dòng hợp lệ nào');
+        return;
+      }
+      fighters = added;
+      document.getElementById('inpBulk').value = '';
+      runSmartDraw();
+    }
+
+    function exportJson() {
+      if (!currentDraw) return;
+      const payload = {
+        tournament: document.getElementById('inpTour').value.trim(),
+        event: document.getElementById('inpEvent').value.trim(),
+        format: 'single_elimination',
+        bracketSize: currentDraw.size,
+        penalty: currentDraw.penalty,
+        exportedAt: new Date().toISOString(),
+        slots: currentDraw.slots.map((s, i) => ({
+          slot: i + 1,
+          isBye: !!s.isBye,
+          name: s.name,
+          club: s.isBye ? null : normalizeClub(s.club),
+          seed: s.seed || null,
+        })),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ket_qua_boc_tham_karate.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file ket_qua_boc_tham_karate.json');
+    }
+
+    // ======= Event Binding =======
+    document.getElementById('btnDrawTop').addEventListener('click', runSmartDraw);
+    document.getElementById('btnDrawSide').addEventListener('click', runSmartDraw);
+    document.getElementById('btnAddFighter').addEventListener('click', addFighter);
+    document.getElementById('btnBulkImport').addEventListener('click', bulkImport);
+    document.getElementById('btnExportJson').addEventListener('click', exportJson);
+
+    document.getElementById('inpName').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addFighter();
+    });
+    document.getElementById('inpClub').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addFighter();
+    });
+
+    document.getElementById('btnClearFighters').addEventListener('click', () => {
+      fighters = [];
+      renderFighterList();
+      showToast('Đã xóa danh sách VĐV');
+    });
+
+    document.getElementById('inpTour').addEventListener('input', () => {
+      if (currentDraw) renderBracket();
+    });
+    document.getElementById('inpEvent').addEventListener('input', () => {
+      if (currentDraw) renderBracket();
+    });
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-preset');
+        fighters = PRESETS[key].map(x => ({ ...x }));
+        if (key === '6') document.getElementById('inpEvent').value = 'Kumite Nam -60kg';
+        if (key === '10') document.getElementById('inpEvent').value = 'Kumite Nam -67kg';
+        if (key === '16') document.getElementById('inpEvent').value = 'Kumite Nam -75kg';
+        if (key === 'hard') document.getElementById('inpEvent').value = 'Test ngoại lệ (1 CLB > 50%)';
+        runSmartDraw();
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.getAttribute('data-tab');
+        document.getElementById('tabBracket').classList.toggle('hidden', tab !== 'bracket');
+        document.getElementById('tabAudit').classList.toggle('hidden', tab !== 'audit');
+      });
+    });
+
+    // Init
+    runSmartDraw();
+  </script>
+</body>
+</html>
